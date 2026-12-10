@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusLink – Prototype</title>
+<style>
+  :root{
+    --ink:#1d2330; --muted:#6b7385; --line:#e4e7ee; --bg:#f4f5f8; --card:#fff;
+    --brand:#3a5bd9; --brand-soft:#e9eefc;
+    --social:#e8833a; --academic:#3a7bd5; --sports:#2fa36b; --culture:#9b59b6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#dfe3ec;min-height:100vh;display:flex;align-items:center;justify-content:center;gap:56px;padding:32px}
+  .intro{max-width:380px}
+  .intro h1{font-size:40px;letter-spacing:-1px}
+  .intro h1 span{color:var(--brand)}
+  .intro p{color:#454d5e;line-height:1.55;margin-top:12px}
+  .intro ul{margin:16px 0 0 18px;color:#454d5e;line-height:1.7;font-size:14px}
+  .intro small{display:block;margin-top:18px;color:var(--muted)}
+  .phone{width:380px;height:780px;background:var(--bg);border-radius:40px;border:10px solid #141821;box-shadow:0 30px 60px rgba(20,24,33,.25);overflow:hidden;position:relative;display:flex;flex-direction:column}
+  @media (max-width:860px){ body{padding:0;display:block;background:var(--bg)} .intro{display:none} .phone{width:100%;height:100vh;border:0;border-radius:0;box-shadow:none} }
+
+  header.top{display:flex;align-items:center;gap:10px;padding:16px 18px 10px;background:var(--card);border-bottom:1px solid var(--line)}
+  header.top h2{font-size:18px;flex:1}
+  .iconbtn{border:0;background:var(--brand-soft);color:var(--brand);width:36px;height:36px;border-radius:12px;font-size:17px;cursor:pointer;position:relative}
+  .badge{position:absolute;top:-4px;right:-4px;background:#e0413a;color:#fff;font-size:10px;border-radius:9px;padding:1px 5px}
+  main{flex:1;overflow-y:auto;position:relative}
+  .screen{display:none;padding:14px 16px 20px}
+  .screen.on{display:block}
+  nav.bottom{display:flex;background:var(--card);border-top:1px solid var(--line)}
+  nav.bottom button{flex:1;border:0;background:none;padding:9px 0 12px;font-size:11px;color:var(--muted);cursor:pointer}
+  nav.bottom button b{display:block;font-size:19px;font-weight:400}
+  nav.bottom button.on{color:var(--brand);font-weight:600}
+  .hidden{display:none!important}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+  .btn{border:0;background:var(--brand);color:#fff;border-radius:12px;padding:12px 14px;font-weight:600;font-size:14px;cursor:pointer;width:100%}
+  .btn.ghost{background:var(--brand-soft);color:var(--brand)}
+  .row{display:flex;gap:8px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:6px 11px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px}
+  .chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .chip.off{opacity:.4}
+  .chip.sel{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);font-weight:600}
+  .muted{color:var(--muted);font-size:13px}
+  .tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+  .live{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#e0413a;font-weight:700}
+  .live:before{content:"";width:7px;height:7px;border-radius:50%;background:#e0413a;animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{opacity:.25}}
+  input,textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:14px;background:#fff}
+  label{font-size:12px;font-weight:600;color:var(--muted);display:block;margin:12px 0 5px}
+
+  /* Login */
+  #login{position:absolute;inset:0;background:var(--card);z-index:20;padding:70px 28px;display:flex;flex-direction:column}
+  #login .logo{font-size:34px;font-weight:800;letter-spacing:-1px}
+  #login .logo span{color:var(--brand)}
+  #login .err{color:#e0413a;font-size:12px;min-height:18px;margin-top:6px}
+
+  /* Map */
+  .mapbox{background:#eaf1e6;border-radius:18px;overflow:hidden;border:1px solid var(--line);position:relative}
+  .mapbox svg{display:block;width:100%;height:auto}
+  .pin{cursor:pointer}
+  .pin circle.halo{animation:halo 1.6s infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes halo{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.6);opacity:0}}
+  .route-line{fill:none;stroke:var(--brand);stroke-width:4;stroke-dasharray:8 6;stroke-linecap:round;animation:dash 1s linear infinite}
+  @keyframes dash{to{stroke-dashoffset:-14}}
+
+  .act{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+  .act .dot{width:42px;height:42px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;font-size:20px}
+  .act h4{font-size:14px}
+  .sched{list-style:none;margin-top:8px}
+  .sched li{display:flex;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
+  .sched li b{width:48px;color:var(--brand)}
+
+  /* Chat */
+  .msgs{display:flex;flex-direction:column;gap:8px;padding-bottom:70px}
+  .msg{max-width:80%;padding:9px 12px;border-radius:14px;font-size:13.5px;line-height:1.4;background:#fff;border:1px solid var(--line)}
+  .msg small{display:block;font-size:10.5px;color:var(--muted);margin-bottom:2px;font-weight:600}
+  .msg.me{align-self:flex-end;background:var(--brand);color:#fff;border:0}
+  .composer{position:sticky;bottom:0;display:flex;gap:8px;background:var(--bg);padding:10px 0 0}
+  .composer button{width:auto;padding:0 16px}
+
+  /* Gallery */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .photo{aspect-ratio:1;border-radius:14px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;font-size:42px;background-size:cover;background-position:center}
+  .photo span{position:absolute;left:0;right:0;bottom:0;padding:6px 8px;font-size:11px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+
+  .avatar{width:64px;height:64px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700}
+  .seg{display:flex;background:#eef0f5;border-radius:12px;padding:4px}
+  .seg button{flex:1;border:0;background:none;padding:9px;border-radius:9px;font-weight:600;font-size:13px;color:var(--muted);cursor:pointer}
+  .seg button.on{background:#fff;color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+  .toast{position:absolute;left:50%;bottom:80px;transform:translateX(-50%);background:#141821;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:30;white-space:nowrap}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<section class="intro">
+  <h1>Campus<span>Link</span></h1>
+  <p>A social app that helps university students who come from all parts of the country meet people with similar interests and feel welcome on campus.</p>
+  <ul>
+    <li>Log in with your university account</li>
+    <li>See activities on a real-time campus map</li>
+    <li>Filter activities by color and follow routes</li>
+    <li>Join a live chat for each activity</li>
+    <li>Get notifications, share photos and ask the AI assistant</li>
+  </ul>
+  <small>English class project · Interactive prototype (demo data only)</small>
+</section>
+
+<div class="phone" id="phone">
+
+  <!-- LOGIN -->
+  <div id="login">
+    <div class="logo">Campus<span>Link</span></div>
+    <p class="muted" style="margin-top:6px">Meet people. Find your place on campus.</p>
+    <form id="loginForm" style="margin-top:40px">
+      <label>University email</label>
+      <input id="email" type="email" placeholder="student@unal.edu.co" autocomplete="off">
+      <label>Password</label>
+      <input id="pass" type="password" placeholder="••••••••">
+      <div class="err" id="loginErr"></div>
+      <button class="btn" style="margin-top:14px">Log in</button>
+    </form>
+    <p class="muted" style="margin-top:auto;text-align:center">Demo: any email that ends in <b>@unal.edu.co</b> works. Nothing is sent anywhere.</p>
+  </div>
+
+  <header class="top">
+    <button class="iconbtn hidden" id="backBtn" title="Back">←</button>
+    <h2 id="title">Campus Map</h2>
+    <button class="iconbtn" id="aiBtn" title="AI assistant">🤖</button>
+    <button class="iconbtn" id="bellBtn" title="Notifications">🔔<span class="badge" id="bellCount">0</span></button>
+  </header>
+
+  <main id="main">
+    <!-- MAP -->
+    <section class="screen on" id="s-map">
+      <div class="chips" id="mapFilters" style="margin-bottom:10px"></div>
+      <div class="mapbox"><svg id="map" viewBox="0 0 340 300"></svg></div>
+      <p class="muted" style="margin:10px 2px 8px">Live now and today · tap a pin to see details</p>
+      <div id="mapList"></div>
+    </section>
+
+    <!-- ACTIVITIES -->
+    <section class="screen" id="s-acts">
+      <input id="search" placeholder="Search activities…" style="margin-bottom:10px">
+      <div class="chips" id="actFilters" style="margin-bottom:12px"></div>
+      <div id="actList"></div>
+    </section>
+
+    <!-- DETAIL -->
+    <section class="screen" id="s-detail"></section>
+
+    <!-- ROUTE -->
+    <section class="screen" id="s-route"></section>
+
+    <!-- CHATS LIST -->
+    <section class="screen" id="s-chats"></section>
+
+    <!-- CHAT ROOM -->
+    <section class="screen" id="s-room">
+      <div class="msgs" id="msgs"></div>
+      <form class="composer" id="composer">
+        <input id="msgInput" placeholder="Write a message…" autocomplete="off">
+        <button class="btn">Send</button>
+      </form>
+    </section>
+
+    <!-- GALLERY -->
+    <section class="screen" id="s-gallery">
+      <label class="btn ghost" style="text-align:center;margin:0 0 12px;color:var(--brand);font-size:14px">
+        📷 Upload a photo <input type="file" accept="image/*" id="upload" class="hidden">
+      </label>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="screen" id="s-profile"></section>
+
+    <!-- NOTIFICATIONS -->
+    <section class="screen" id="s-notif"></section>
+
+    <!-- AI -->
+    <section class="screen" id="s-ai">
+      <div class="msgs" id="aiMsgs"></div>
+      <form class="composer" id="aiComposer">
+        <input id="aiInput" placeholder="Ask about campus life…" autocomplete="off">
+        <button class="btn">Ask</button>
+      </form>
+    </section>
+  </main>
+
+  <nav class="bottom" id="nav">
+    <button data-go="map" class="on"><b>🗺️</b>Map</button>
+    <button data-go="acts"><b>📅</b>Activities</button>
+    <button data-go="chats"><b>💬</b>Chats</button>
+    <button data-go="gallery"><b>🖼️</b>Gallery</button>
+    <button data-go="profile"><b>👤</b>Profile</button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const APP = "CampusLink";
+const CATS = {
+  social:   {label:"Social",   color:"var(--social)",   hex:"#e8833a", icon:"🎲"},
+  academic: {label:"Academic", color:"var(--academic)", hex:"#3a7bd5", icon:"📚"},
+  sports:   {label:"Sports",   color:"var(--sports)",   hex:"#2fa36b", icon:"⚽"},
+  culture:  {label:"Culture",  color:"var(--culture)",  hex:"#9b59b6", icon:"🎶"},
+};
+const PLACES = {
+  gate:{x:40,y:270,name:"Main Gate"},
+  square:{x:170,y:150,name:"Central Square"},
+  library:{x:90,y:70,name:"Central Library"},
+  cafe:{x:255,y:85,name:"Cafeteria"},
+  field:{x:270,y:225,name:"Sports Field"},
+  audit:{x:95,y:205,name:"Auditorium"},
+  eng:{x:200,y:45,name:"Engineering Building"},
+};
+const ACTS = [
+  {id:1,name:"Welcome Day for New Students",cat:"social",place:"square",time:"10:00 AM – 1:00 PM",live:true,host:"Student Welfare Office",people:42,
+   desc:"A friendly event for students who just arrived from other cities. Play games, meet people from your region and from other regions.",
+   sched:[["10:00","Welcome and name games"],["11:00","Regional food tasting"],["12:15","Group photo and free time"]]},
+  {id:2,name:"Board Games Afternoon",cat:"social",place:"cafe",time:"3:00 PM – 5:00 PM",live:false,host:"Laura M.",people:15,
+   desc:"Bring your favorite board game or learn a new one. It is a very easy way to start a conversation.",
+   sched:[["3:00","Make teams"],["3:20","Games"],["4:45","Snacks"]]},
+  {id:3,name:"Calculus Study Group",cat:"academic",place:"library",time:"2:00 PM – 4:00 PM",live:true,host:"Andrés P.",people:9,
+   desc:"We review the topics for the next exam together. Everybody can ask questions, and nobody studies alone.",
+   sched:[["2:00","Limits review"],["2:50","Derivatives practice"],["3:40","Questions"]]},
+  {id:4,name:"Coding Club: First App",cat:"academic",place:"eng",time:"4:00 PM – 6:00 PM",live:false,host:"Coding Club",people:21,
+   desc:"A workshop for beginners. You do not need experience, only your laptop.",
+   sched:[["4:00","Introduction"],["4:20","Build a small app"],["5:40","Show your project"]]},
+  {id:5,name:"Friendly Football Match",cat:"sports",place:"field",time:"5:00 PM – 6:30 PM",live:false,host:"Sports Team",people:24,
+   desc:"Mixed teams, all levels. We need players and also people who want to cheer.",
+   sched:[["5:00","Warm up"],["5:15","Match"],["6:15","Water and photos"]]},
+  {id:6,name:"Sunrise Yoga",cat:"sports",place:"square",time:"7:00 AM – 8:00 AM",live:false,host:"Camila R.",people:12,
+   desc:"A relaxing class to start the day with less stress. Bring a towel.",
+   sched:[["7:00","Breathing"],["7:15","Yoga flow"],["7:50","Relaxation"]]},
+  {id:7,name:"Music Jam Session",cat:"culture",place:"audit",time:"12:00 PM – 2:00 PM",live:true,host:"Music Club",people:30,
+   desc:"Play an instrument, sing, or just listen. Music from every part of the country is welcome.",
+   sched:[["12:00","Open stage"],["1:00","Group song"],["1:45","Free jam"]]},
+  {id:8,name:"Dance Workshop: Rhythms of Colombia",cat:"culture",place:"audit",time:"6:00 PM – 7:30 PM",live:false,host:"Dance Group",people:27,
+   desc:"Learn cumbia, salsa and joropo with students who come from different regions.",
+   sched:[["6:00","Cumbia"],["6:30","Salsa"],["7:00","Joropo"]]},
+];
+const CHAT_SEED = {
+  1:[["Valentina","Hi! I just arrived from Pasto 👋"],["Diego","Welcome! We are next to the big tree"],["Organizer","Food tasting starts at 11 🍲"]],
+  3:[["Andrés P.","We are on the second floor, table 4"],["Sara","Can I join a little late?"],["Andrés P.","Of course!"]],
+  7:[["Music Club","The stage is open now 🎸"],["Juan","Does anyone have a cajón?"]],
+};
+const PARTNERS = ["Valentina","Diego","Sara","Juan","Mateo","Isabella"];
+const REPLIES = ["Nice! See you there 😊","Me too! I am from the coast","Great idea","Welcome! 🙌","I can help you with that","Let's meet at the entrance"];
+const PHOTOS = [
+  ["🎉","Welcome Day 2026","linear-gradient(135deg,#f6b26b,#e8833a)"],
+  ["⚽","Football final","linear-gradient(135deg,#7bd389,#2fa36b)"],
+  ["🎸","Music jam","linear-gradient(135deg,#c39bd3,#9b59b6)"],
+  ["📚","Study night","linear-gradient(135deg,#8fb8f0,#3a7bd5)"],
+  ["💃","Dance workshop","linear-gradient(135deg,#f5a3c7,#c2185b)"],
+  ["🍲","Regional food day","linear-gradient(135deg,#ffd27f,#e69b00)"],
+];
+
+const state = {
+  user:{name:"",email:"",role:"attendee",bio:"I like music, football and meeting new people.",interests:["social","sports","culture"]},
+  filters:new Set(Object.keys(CATS)),
+  joined:{}, chats:JSON.parse(JSON.stringify(CHAT_SEED)), room:null, history:[], current:"map", read:false,
+};
+const $ = s=>document.querySelector(s);
+const el = (tag,attrs={},html="")=>{const e=document.createElement(tag);Object.assign(e,attrs);if(html)e.innerHTML=html;return e;};
+const act = id=>ACTS.find(a=>a.id==id);
+function toast(t){const x=$("#toast");x.textContent=t;x.classList.add("show");clearTimeout(x._t);x._t=setTimeout(()=>x.classList.remove("show"),1800);}
+
+/* ---------- Navigation ---------- */
+const TITLES={map:"Campus Map",acts:"Activities",detail:"Activity",route:"Route",chats:"Chats",room:"Chat",gallery:"Photo Gallery",profile:"My Profile",notif:"Notifications",ai:"AI Assistant"};
+const TABS=["map","acts","chats","gallery","profile"];
+function go(name,push=true){
+  if(push && state.current!==name) state.history.push(state.current);
+  if(TABS.includes(name)) state.history=[];
+  state.current=name;
+  document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id==="s-"+name));
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===name));
+  $("#title").textContent = name==="room" ? act(state.room).name : TITLES[name];
+  $("#backBtn").classList.toggle("hidden",!state.history.length);
+  ({map:renderMap,acts:renderActs,chats:renderChats,gallery:renderGallery,profile:renderProfile,notif:renderNotif,ai:renderAI}[name]||(()=>{}))();
+  $("#main").scrollTop=0;
+}
+$("#backBtn").onclick=()=>{const p=state.history.pop();if(p)go(p,false);};
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>go(b.dataset.go));
+$("#bellBtn").onclick=()=>go("notif");
+$("#aiBtn").onclick=()=>go("ai");
+
+/* ---------- Login ---------- */
+$("#loginForm").onsubmit=e=>{
+  e.preventDefault();
+  const email=$("#email").value.trim(), pass=$("#pass").value;
+  if(!/^[^@\s]+@unal\.edu\.co$/i.test(email)){$("#loginErr").textContent="Please use your university email (…@unal.edu.co).";return;}
+  if(pass.length<4){$("#loginErr").textContent="Password is too short.";return;}
+  const n=email.split("@")[0].replace(/[._\d]+/g," ").trim()||"Student";
+  state.user.name=n.replace(/\b\w/g,c=>c.toUpperCase());
+  state.user.email=email;
+  $("#login").remove();
+  updateBell(); go("map",false);
+  toast(`Welcome to ${APP}, ${state.user.name.split(" ")[0]}!`);
+};
+
+/* ---------- Filters ---------- */
+function filterChips(container,onChange){
+  container.innerHTML="";
+  for(const [k,c] of Object.entries(CATS)){
+    const b=el("button",{className:"chip"+(state.filters.has(k)?"":" off")},`<i style="background:${c.color}"></i>${c.label}`);
+    b.onclick=()=>{state.filters.has(k)?state.filters.delete(k):state.filters.add(k);onChange();};
+    container.append(b);
+  }
+}
+function actCard(a,onclick){
+  const c=CATS[a.cat];
+  const d=el("div",{className:"card act"},`
+    <div class="dot" style="background:${c.hex}22">${c.icon}</div>
+    <div style="flex:1">
+      <div class="tag" style="color:${c.color}">${c.label} ${a.live?'<span class="live">LIVE</span>':""}</div>
+      <h4>${a.name}</h4>
+      <div class="muted">${PLACES[a.place].name} · ${a.time}</div>
+    </div>`);
+  d.onclick=onclick||(()=>openDetail(a.id));
+  return d;
+}
+
+/* ---------- Map ---------- */
+function mapBase(){
+  const b=(x,y,w,h,t)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#fff" stroke="#cfd6c8"/><text x="${x+w/2}" y="${y+h/2+3}" font-size="8" text-anchor="middle" fill="#8a9282">${t}</text>`;
+  return `
+  <path d="M40 270 L170 150 L255 85 M170 150 L90 70 M170 150 L270 225 M170 150 L95 205 M170 150 L200 45" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <ellipse cx="170" cy="150" rx="34" ry="24" fill="#d5e6cd"/>
+  ${b(55,40,70,40,"Library")}${b(225,60,70,36,"Cafeteria")}${b(170,18,62,32,"Engineering")}
+  ${b(55,190,70,34,"Auditorium")}<rect x="225" y="195" width="95" height="60" rx="8" fill="#cfe8c4" stroke="#b8d6ab"/><text x="272" y="250" font-size="8" text-anchor="middle" fill="#6d8a62">Sports Field</text>
+  <text x="170" y="178" font-size="8" text-anchor="middle" fill="#7d8f74">Central Square</text>
+  <g><circle cx="40" cy="270" r="7" fill="#141821"/><text x="52" y="285" font-size="8" fill="#141821">You are here</text></g>`;
+}
+function renderMap(){
+  filterChips($("#mapFilters"),renderMap);
+  const svg=$("#map"); svg.innerHTML=mapBase();
+  const shown=ACTS.filter(a=>state.filters.has(a.cat));
+  const offsets={};
+  shown.forEach(a=>{
+    const p=PLACES[a.place]; const k=a.place; offsets[k]=(offsets[k]||0)+1;
+    const dx=(offsets[k]-1)*14, c=CATS[a.cat].hex;
+    const g=document.createElementNS("http://www.w3.org/2000/svg","g");
+    g.setAttribute("class","pin");
+    g.innerHTML=`${a.live?`<circle class="halo" cx="${p.x+dx}" cy="${p.y}" r="11" fill="${c}"/>`:""}
+      <circle cx="${p.x+dx}" cy="${p.y}" r="8" fill="${c}" stroke="#fff" stroke-width="2.5"/><title>${a.name}</title>`;
+    g.onclick=()=>openDetail(a.id);
+    svg.append(g);
+  });
+  const list=$("#mapList"); list.innerHTML="";
+  shown.filter(a=>a.live).concat(shown.filter(a=>!a.live)).forEach(a=>list.append(actCard(a)));
+  if(!shown.length) list.innerHTML='<p class="muted">No activities. Turn on a color filter.</p>';
+}
+
+/* ---------- Activities ---------- */
+$("#search").oninput=()=>renderActs();
+function renderActs(){
+  filterChips($("#actFilters"),renderActs);
+  const q=$("#search").value.toLowerCase();
+  const list=$("#actList"); list.innerHTML="";
+  ACTS.filter(a=>state.filters.has(a.cat)&&(a.name+a.desc+CATS[a.cat].label).toLowerCase().includes(q)).forEach(a=>list.append(actCard(a)));
+  if(!list.children.length) list.innerHTML='<p class="muted">No activities found.</p>';
+}
+
+/* ---------- Detail ---------- */
+function openDetail(id){
+  const a=act(id), c=CATS[a.cat], j=state.joined[id];
+  const s=$("#s-detail");
+  s.innerHTML=`
+    <div class="card" style="border-top:5px solid ${c.hex}">
+      <div class="tag" style="color:${c.color}">${c.icon} ${c.label} ${a.live?'<span class="live">LIVE NOW</span>':""}</div>
+      <h3 style="margin:6px 0">${a.name}</h3>
+      <div class="muted">📍 ${PLACES[a.place].name}<br>🕒 Today, ${a.time}<br>👤 Organized by ${a.host} · ${a.people+(j?1:0)} people going</div>
+      <p style="margin-top:10px;font-size:14px;line-height:1.5">${a.desc}</p>
+    </div>
+    <div class="card"><b style="font-size:14px">Schedule</b><ul class="sched">${a.sched.map(([t,x])=>`<li><b>${t}</b>${x}</li>`).join("")}</ul></div>
+    <div class="card">
+      <b style="font-size:14px">Register as</b>
+      <div class="seg" style="margin-top:8px">
+        <button data-r="attendee" class="${j==="attendee"?"on":""}">🙋 Attendee</button>
+        <button data-r="collaborator" class="${j==="collaborator"?"on":""}">🤝 Collaborator</button>
+      </div>
+      ${j?`<p class="muted" style="margin-top:8px">✅ You are registered as ${j}.</p>`:""}
+    </div>
+    <div class="row">
+      <button class="btn ghost" id="toRoute">🧭 Route</button>
+      <button class="btn" id="toChat">💬 Group chat</button>
+    </div>`;
+  s.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{
+    state.joined[id]=b.dataset.r;
+    toast(`Registered as ${b.dataset.r}!`);
+    openDetail(id);
+  });
+  s.querySelector("#toRoute").onclick=()=>openRoute(id);
+  s.querySelector("#toChat").onclick=()=>openRoom(id);
+  if(state.current!=="detail") go("detail"); else $("#title").textContent=TITLES.detail;
+}
+
+/* ---------- Route ---------- */
+function openRoute(id){
+  const a=act(id), p=PLACES[a.place], g=PLACES.gate, m=PLACES.square;
+  const pts=a.place==="square"?[g,p]:[g,m,p];
+  const dist=pts.slice(1).reduce((s,q,i)=>s+Math.hypot(q.x-pts[i].x,q.y-pts[i].y),0);
+  const mins=Math.max(2,Math.round(dist/28));
+  const steps=a.place==="square"
+    ?[`Walk straight from the ${g.name}.`,`Arrive at ${p.name}.`]
+    :[`Walk straight from the ${g.name} to the Central Square.`,`Turn toward the ${p.name}.`,`Look for the ${CATS[a.cat].label.toLowerCase()} pin: you arrived!`];
+  $("#s-route").innerHTML=`
+    <div class="mapbox"><svg viewBox="0 0 340 300">${mapBase()}
+      <polyline class="route-line" points="${pts.map(q=>q.x+","+q.y).join(" ")}"/>
+      <circle cx="${p.x}" cy="${p.y}" r="9" fill="${CATS[a.cat].hex}" stroke="#fff" stroke-width="3"/></svg></div>
+    <div class="card" style="margin-top:12px">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <div><b>${p.name}</b><div class="muted">${a.name}</div></div>
+        <div style="text-align:right"><b style="font-size:22px;color:var(--brand)">${mins} min</b><div class="muted">walking · ${Math.round(dist*2.2)} m</div></div>
+      </div>
+      <ol style="margin:12px 0 0 18px;font-size:14px;line-height:1.8">${steps.map(s=>`<li>${s}</li>`).join("")}</ol>
+    </div>
+    <button class="btn" id="startRoute">Start route</button>`;
+  $("#startRoute").onclick=()=>toast("Route started. Follow the blue line!");
+  go("route");
+}
+
+/* ---------- Chats ---------- */
+function renderChats(){
+  const s=$("#s-chats"); s.innerHTML='<p class="muted" style="margin-bottom:10px">Every activity has its own real-time group chat.</p>';
+  ACTS.filter(a=>state.chats[a.id]||state.joined[a.id]).concat(ACTS.filter(a=>!(state.chats[a.id]||state.joined[a.id]))).forEach(a=>{
+    const last=(state.chats[a.id]||[]).slice(-1)[0];
+    const c=actCard(a,()=>openRoom(a.id));
+    c.querySelector(".muted").textContent= last ? `${last[0]}: ${last[1]}` : "No messages yet. Say hello!";
+    s.append(c);
+  });
+}
+function openRoom(id){
+  state.room=id; state.chats[id]=state.chats[id]||[];
+  renderRoom(); go("room");
+  setTimeout(()=>$("#msgInput").focus(),50);
+}
+function renderRoom(){
+  const box=$("#msgs"); box.innerHTML="";
+  const a=act(state.room);
+  box.append(el("p",{className:"muted",style:"text-align:center"},`${CATS[a.cat].icon} ${a.name} · ${a.people} members`));
+  state.chats[state.room].forEach(([who,t])=>{
+    const me=who==="me";
+    box.append(el("div",{className:"msg"+(me?" me":"")},(me?"":`<small>${who}</small>`)+escapeHTML(t)));
+  });
+  $("#main").scrollTop=1e6;
+}
+function escapeHTML(t){return t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+$("#composer").onsubmit=e=>{
+  e.preventDefault();
+  const t=$("#msgInput").value.trim(); if(!t)return;
+  const room=state.room;
+  state.chats[room].push(["me",t]); $("#msgInput").value=""; renderRoom();
+  setTimeout(()=>{
+    state.chats[room].push([PARTNERS[Math.floor(Math.random()*PARTNERS.length)],REPLIES[Math.floor(Math.random()*REPLIES.length)]]);
+    if(state.current==="room"&&state.room===room) renderRoom();
+  },1200);
+};
+
+/* ---------- Gallery ---------- */
+function renderGallery(){
+  const g=$("#grid"); g.innerHTML="";
+  PHOTOS.forEach(([icon,cap,bg])=>{
+    const isImg=bg.startsWith("data:");
+    g.append(el("div",{className:"photo",style:`background-image:${isImg?`url(${bg})`:bg}`},`${isImg?"":icon}<span>${escapeHTML(cap)}</span>`));
+  });
+}
+$("#upload").onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{PHOTOS.unshift(["",`New photo by ${state.user.name||"you"}`,r.result]);renderGallery();toast("Photo uploaded!");};
+  r.readAsDataURL(f); e.target.value="";
+};
+
+/* ---------- Profile ---------- */
+function renderProfile(){
+  const u=state.user, s=$("#s-profile");
+  const mine=ACTS.filter(a=>state.joined[a.id]);
+  s.innerHTML=`
+    <div class="card" style="display:flex;gap:14px;align-items:center">
+      <div class="avatar">${(u.name||"S")[0]}</div>
+      <div><b style="font-size:17px">${escapeHTML(u.name||"Student")}</b><div class="muted">${escapeHTML(u.email)}</div></div>
+    </div>
+    <div class="card">
+      <b style="font-size:14px">My role</b>
+      <div class="seg" style="margin-top:8px">
+        <button data-r="attendee" class="${u.role==="attendee"?"on":""}">🙋 Attendee</button>
+        <button data-r="collaborator" class="${u.role==="collaborator"?"on":""}">🤝 Collaborator</button>
+      </div>
+      <label>About me & hobbies</label>
+      <textarea id="bio" rows="3">${escapeHTML(u.bio)}</textarea>
+      <label>My interests (I get notifications for these)</label>
+      <div class="chips" id="interests"></div>
+    </div>
+    <div class="card"><b style="font-size:14px">My activities</b>
+      ${mine.length?mine.map(a=>`<div class="muted" style="margin-top:6px">${CATS[a.cat].icon} ${a.name} · <i>${state.joined[a.id]}</i></div>`).join(""):'<p class="muted" style="margin-top:6px">You have not joined any activity yet.</p>'}
+    </div>`;
+  s.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{u.role=b.dataset.r;renderProfile();toast(`Role: ${u.role}`);});
+  s.querySelector("#bio").oninput=e=>u.bio=e.target.value;
+  const box=s.querySelector("#interests");
+  for(const [k,c] of Object.entries(CATS)){
+    const b=el("button",{className:"chip"+(u.interests.includes(k)?" sel":"")},`<i style="background:${c.color}"></i>${c.label}`);
+    b.onclick=()=>{u.interests=u.interests.includes(k)?u.interests.filter(x=>x!==k):[...u.interests,k];state.read=false;updateBell();renderProfile();};
+    box.append(b);
+  }
+}
+
+/* ---------- Notifications ---------- */
+function notifs(){return ACTS.filter(a=>state.user.interests.includes(a.cat));}
+function updateBell(){const n=state.read?0:notifs().length;$("#bellCount").textContent=n;$("#bellCount").classList.toggle("hidden",!n);}
+function renderNotif(){
+  state.read=true; updateBell();
+  const s=$("#s-notif");
+  s.innerHTML='<p class="muted" style="margin-bottom:10px">Based on your interests. Change them in your profile.</p>';
+  notifs().forEach(a=>{
+    const c=actCard(a);
+    c.querySelector("h4").textContent=(a.live?"Happening now: ":"Today: ")+a.name;
+    s.append(c);
+  });
+  if(!notifs().length) s.innerHTML+='<p class="muted">Choose some interests to receive notifications.</p>';
+}
+
+/* ---------- AI assistant (simple demo answers) ---------- */
+const aiLog=[["ai","Hi! I am the CampusLink assistant 🤖. Ask me about activities, places, or how to make friends on campus."]];
+function aiAnswer(q){
+  q=q.toLowerCase();
+  const live=ACTS.filter(a=>a.live).map(a=>a.name).join(", ");
+  if(/friend|lonely|alone|meet|new/.test(q)) return `A very good first step is the "Welcome Day for New Students" in the Central Square. You can also join the group chat of any activity and say hello. People who share your interests are definitely there!`;
+  if(/now|today|live|event|activit/.test(q)) return `Right now these activities are live: ${live}. Open the Map to see where they are.`;
+  if(/library|study|exam|class/.test(q)) return `The Central Library is near the north entrance. Today there is a Calculus Study Group there from 2:00 PM to 4:00 PM.`;
+  if(/eat|food|lunch|hungry|cafe/.test(q)) return `The Cafeteria is open from 7:00 AM to 7:00 PM. It is quite busy at 12:30, so try to go a little earlier.`;
+  if(/route|where|get to|how do i go|map/.test(q)) return `Open any activity and tap "Route". The app shows the path from where you are and how many minutes you need to walk.`;
+  if(/sport|football|yoga|gym/.test(q)) return `Today you can play in the Friendly Football Match (5:00 PM) or join Sunrise Yoga tomorrow at 7:00 AM.`;
+  if(/stress|sad|anxious|tired/.test(q)) return `University can be pretty stressful. The Student Welfare Office offers free support, and activities like yoga or music are a nice way to relax with other people.`;
+  return `Good question! I can help with activities, places on campus, routes and ideas to meet people. Try: "What is happening now?"`;
+}
+function renderAI(){
+  const box=$("#aiMsgs"); box.innerHTML="";
+  aiLog.forEach(([who,t])=>box.append(el("div",{className:"msg"+(who==="me"?" me":"")},(who==="me"?"":"<small>AI Assistant</small>")+escapeHTML(t))));
+  $("#main").scrollTop=1e6;
+}
+$("#aiComposer").onsubmit=e=>{
+  e.preventDefault();
+  const t=$("#aiInput").value.trim(); if(!t)return;
+  aiLog.push(["me",t]); $("#aiInput").value=""; renderAI();
+  setTimeout(()=>{aiLog.push(["ai",aiAnswer(t)]); if(state.current==="ai")renderAI();},700);
+};
+
+renderMap(); updateBell();
+</script>
+</body>
+</html>

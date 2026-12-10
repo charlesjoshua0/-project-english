@@ -1,0 +1,6 @@
+services:
+  campuslink:
+    build: .
+    container_name: campuslink
+    ports:
+      - "8080:80"
